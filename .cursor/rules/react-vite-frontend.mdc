@@ -1,0 +1,32 @@
+---
+description: React + Vite frontend conventions for ludo-game
+globs: frontend/**/*.{js,jsx}
+alwaysApply: false
+---
+
+# React / Vite frontend
+
+Stack: **React 19**, **Vite 8**, **Tailwind 4** (Vite plugin), **axios**, ESLint flat config (`eslint.config.js`).
+
+## Data fetching
+
+- HTTP calls go only through `frontend/src/api/` (axios instance, base URL, headers). Do not import `axios` directly inside presentational components for game calls.
+- Follow the existing base URL pattern in `gameApi.js`: relative `/api/game` in dev (Vite proxy), `VITE_API_BASE_URL` or documented fallback for production builds.
+
+## Environment
+
+- Client-visible configuration must use **`VITE_*`** env vars only. Never rely on non-`VITE_` names for build-time injection into the bundle.
+
+## State and structure
+
+- Prefer **custom hooks** under `frontend/src/hooks/` for game state, effects, and coordination with the API (e.g. `useGame.js`).
+- Keep **`components/`** focused on UI: props in, events/callbacks out. Avoid embedding large API or domain logic inside leaf components when a hook or small util is clearer.
+- Shared non-UI helpers may live under `frontend/src/utils/` when they are pure or UI-adjacent (e.g. layout math).
+
+## UI
+
+- Use **Tailwind** utility-first styling, consistent with existing components. Prefer composable class patterns over ad hoc inline styles unless there is a strong reason.
+
+## Lint and React
+
+- Respect `eslint.config.js`: `js` recommended, **react-hooks** (recommended), **react-refresh** for Vite. Follow hooks rules; structure components so Fast Refresh stays reliable.

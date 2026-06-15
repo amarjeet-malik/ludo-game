@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* ── Dice roll shake ──────────────────────────────────────────────────────── */
+@keyframes dice-shake {
+  0%,100% { transform: rotate(0deg)   scale(1);    }
+  15%     { transform: rotate(-12deg) scale(1.18); }
+  30%     { transform: rotate(12deg)  scale(1.18); }
+  50%     { transform: rotate(-8deg)  scale(1.1);  }
+  70%     { transform: rotate(8deg)   scale(1.1);  }
+  85%     { transform: rotate(-4deg)  scale(1.05); }
+}
+
+.dice-rolling {
+  animation: dice-shake 0.45s ease-in-out;
+}
+
+/* ── Valid-move cell glow overlay ─────────────────────────────────────────── */
+@keyframes valid-cell-pulse {
+  0%,100% { opacity: 0.12; }
+  50%     { opacity: 0.38; }
+}
+
+.valid-cell-overlay {
+  position: absolute;
+  inset: 0;
+  background: white;
+  pointer-events: none;
+  z-index: 5;
+  animation: valid-cell-pulse 0.9s ease-in-out infinite;
+}
+
+/* ── Active-player panel shimmer ──────────────────────────────────────────── */
+@keyframes active-row-glow {
+  0%,100% { box-shadow: 0 0 0 2px currentColor; }
+  50%     { box-shadow: 0 0 10px 3px currentColor; }
+}
+
+.active-player-row {
+  animation: active-row-glow 1.2s ease-in-out infinite;
+}

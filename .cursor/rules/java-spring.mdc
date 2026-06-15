@@ -1,0 +1,40 @@
+---
+description: Spring Boot backend conventions for ludo-game
+globs: backend/**/*.java
+alwaysApply: false
+---
+
+# Java / Spring architecture
+
+Follow existing layout under `com.ludo`: `config`, `controller`, `dto`, `engine`, `model`, `service`.
+
+## Layers
+
+- **Controllers** (`controller`): HTTP mapping, status codes, and DTO conversion only. Keep them thin—no game rules or session orchestration beyond delegating to `service`.
+- **Services** (`service`): Orchestration, lookups (e.g. game sessions), and coordination between engine and mutable state. This is where `ConcurrentHashMap` (or future stores) lives.
+- **Engine** (`engine`): Pure game logic and transitions where possible; avoid HTTP or Spring types.
+- **Model** (`model`): Domain/session state; keep API-stable shapes in mind when used from services/engine.
+- **DTOs** (`dto`): Request/response bodies and mapping helpers (e.g. `from(GameState)`). Prefer DTOs at the REST boundary instead of returning raw `model` types unless they are intentionally part of the public contract.
+
+## API surface
+
+- REST paths stay under `/api/game` (or a single documented prefix for this app).
+- Use `@RestController`, `@RequestMapping` / verb mappings consistent with existing `GameController` style.
+
+## Spring and dependencies
+
+- **Java 17**, **Spring Boot 3.x** (parent POM). Use constructor injection with `final` fields for `@Service` and `@RestController` beans.
+- **Lombok** is optional on the project; if you add it to new types, stay consistent with existing usage in the codebase.
+
+## Errors
+
+- Map invalid input or illegal game transitions to appropriate HTTP responses (today: `IllegalArgumentException` / `IllegalStateException` → 400 with a message body). If exception handling grows, prefer a shared `@ControllerAdvice` instead of duplicating `@ExceptionHandler` on each controller.
+
+## Concurrency
+
+- `GameService` holds sessions in a `ConcurrentHashMap`. Any new shared mutable state must remain safe for concurrent requests (same assumptions as today).
+
+## Tests
+
+- Place tests under `backend/src/test/java` mirroring package names (e.g. `com.ludo.engine` tests next to `GameEngine`).
+- Use `spring-boot-starter-test` / JUnit 5 patterns already in the project.
